@@ -9,7 +9,6 @@ env/
 venv/
 .venv/
 .env
-.venv
 pip-log.txt
 pip-delete-this-directory.txt
 
@@ -41,5 +40,6 @@ rules/rules.json
 
 # Logs
 *.log
-\"# Lean Agent internal state\"  
-\".lean-agent-state/terminal/\"  
+
+# Lean Agent internal state (runtime, not part of the repo)
+.lean-agent-state/terminal/

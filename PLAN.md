@@ -1,5 +1,9 @@
 # Build Plan — browserMCP
 
+## Status
+
+🚧 **Work in progress** — initial scaffold complete, ready for GitHub publication.
+
 ## Goal
 
 Set up a new GitHub repo for a custom browser MCP tool that:
