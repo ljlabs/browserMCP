@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[c]
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+~*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Session / secrets (do not commit real sessions)
+sessions/storage-state.json
+rules/rules.json
+*.auth.json
+*.secret.json
+
+# Logs
+*.log
+\"# Lean Agent internal state\"  
+\".lean-agent-state/terminal/\"  

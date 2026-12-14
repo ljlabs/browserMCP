@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  chromium:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: browserMCP-chromium
+    ports:
+      - "9222:9222"
+    volumes:
+      # Inject the authenticated session (Playwright storage-state format)
+      - ./sessions/storage-state.json:/etc/browserMCP/storage-state.json:ro
+      # Inject the safety rules file
+      - ./rules/rules.json:/etc/browserMCP/rules.json:ro
+    shm_size: "2g"
+    # Chromium needs extra capabilities to run headless without sandbox in Docker
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp=unconfined
+    restart: unless-stopped

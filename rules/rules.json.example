@@ -1,0 +1,55 @@
+{
+  "name": "browserMCP default safety rules",
+  "version": 1,
+  "description": "Rules the ACP safety reviewer uses to decide whether a browser action is safe.",
+  "allow": {
+    "url_patterns": [
+      "https://your-grocery-site.com/*",
+      "https://*.your-grocery-site.com/*"
+    ],
+    "action_types": [
+      "navigate",
+      "click",
+      "type",
+      "screenshot",
+      "get_page_state"
+    ],
+    "selectors": [
+      "button",
+      "a[href]",
+      "input",
+      "textarea",
+      "[role='button']",
+      "[role='link']"
+    ]
+  },
+  "deny": {
+    "url_patterns": [
+      "*://*/admin/delete*",
+      "*://*/settings/change-password*",
+      "*://*/billing*"
+    ],
+    "action_types": [],
+    "selectors": [
+      "[data-testid='delete-account']",
+      "[data-testid='transfer-funds']",
+      "[data-testid='place-order']"
+    ],
+    "keywords_in_page": [
+      "password",
+      "credit card",
+      "social security",
+      "transfer",
+      "delete account"
+    ]
+  },
+  "require_review_for": [
+    "click",
+    "type",
+    "navigate"
+  ],
+  "auto_approve": [
+    "screenshot",
+    "get_page_state"
+  ]
+}

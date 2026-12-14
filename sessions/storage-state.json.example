@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "session_token",
+      "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+      "domain": "your-grocery-site.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://your-grocery-site.com",
+      "localStorage": [
+        {
+          "name": "auth_user",
+          "value": "{\"id\":123,\"name\":\"Example User\"}"
+        }
+      ]
+    }
+  ]
+}
