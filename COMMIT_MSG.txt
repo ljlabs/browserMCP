@@ -1,0 +1,5 @@
+Add professional docs and WIP marking
+
+- README: WIP badge, feature table, contributing section, polished quick start
+- CONTRIBUTING.md: how to contribute, areas needing help
+- PLAN.md: WIP status banner

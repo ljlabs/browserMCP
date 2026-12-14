@@ -1,15 +1,7 @@
 {
   "mcpServers": {
     "browserMCP": {
-      "command": "python",
-      "args": ["mcp-tool/server.py"],
-      "cwd": ".",
-      "env": {
-        "CHROME_CDP_ENDPOINT": "ws://localhost:9222",
-        "STORAGE_STATE_PATH": "sessions/storage-state.json",
-        "RULES_PATH": "rules/rules.json",
-        "REVIEW_AGENT_CMD": "python acp-review/review_agent.py"
-      }
+      "url": "http://127.0.0.1:8000/mcp"
     }
   }
 }

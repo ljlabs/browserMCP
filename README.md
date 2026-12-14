@@ -2,9 +2,9 @@
 
 🚧 **Work in Progress** — This project is actively under development. Expect breaking changes, missing features, and rough edges. Contributions welcome.
 
-A custom, self-hosted browser automation MCP tool built on **Google Chromium in Docker** with **session-state injection** and an **ACP-based safety review agent** that decides whether each browser action is safe before it executes.
+A custom, self-hosted browser automation MCP served over HTTP by Python, using bare Chromium in Docker and direct Chrome DevTools Protocol (CDP) control.
 
-Built as an alternative to `@playwright/mcp`. Instead of Playwright, we drive Chromium directly via the **Chrome DevTools Protocol (CDP)** inside a headless Docker container. A stored session (`storage-state.json`) and a separate safety rules file (`rules.json`) are injected into the container at startup.
+The Python MCP server drives Chromium directly over CDP. The container publishes only the MCP endpoint on host loopback. A stored session (`storage-state.json`) and a separate policy file (`rules.json`) are mounted read-only.
 
 ---
 
@@ -15,8 +15,8 @@ Built as an alternative to `@playwright/mcp`. Instead of Playwright, we drive Ch
 | **Headless Chromium in Docker** | Full Google Chromium running headless, exposing CDP on a port |
 | **storage-state injection** | A `storage-state.json` (cookies + localStorage, captured from a real browser login) is injected so the agent starts already authenticated |
 | **rules.json injected with session** | A separate safety-rules file injected alongside the session defines which browser actions are considered safe |
-| **ACP safety review** | Before any browser action executes, another agent (via ACP, lean agent) reviews the proposed action, the current page, and the rules to decide **safe or unsafe**. Unsafe actions are blocked |
-| **No Playwright at runtime** | The MCP tool drives Chromium via raw CDP/WebSocket. Playwright is only used to *capture* the initial session on your own machine |
+| **Deterministic policy** | Navigation is checked against configured HTTPS origins and protected paths |
+| **Plain Chromium** | The MCP tool drives Chromium through CDP with the browser's own sandbox enabled |
 
 ---
 
@@ -32,7 +32,8 @@ browserMCP/
 ├── docker-compose.yml        # orchestrates the Chromium container
 ├── docker/
 │   ├── Dockerfile            # headless Chromium + CDP + entrypoint
-│   └── entrypoint.sh         # injects storage-state + rules at startup
+│   ├── entrypoint.sh         # starts Chromium and the Python MCP server
+│   └── seccomp_profile.json  # Docker default profile with Chromium namespace calls enabled
 ├── mcp-tool/                 # custom CDP-based browser MCP server
 │   ├── server.py
 │   ├── requirements.txt
@@ -60,7 +61,9 @@ browserMCP/
 docker compose up --build
 ```
 
-This starts headless Chromium with CDP exposed on `http://localhost:9222`.
+This starts headless Chromium and the Python MCP server. The MCP endpoint is `http://127.0.0.1:8000/mcp`. CDP stays inside the container.
+
+The browser worker is capped at one CPU, 768 MiB of memory, and 256 tasks. Chromium's background networking, component updates, sync, extensions, and default apps are disabled; renderer and raster parallelism are limited for this single-page workflow. Increase the Compose limits if a target site exceeds them.
 
 ### 2. Inject your session and rules
 
@@ -68,33 +71,21 @@ Mount your session and rules as read-only volumes via `docker-compose.yml`:
 
 ```yaml
 services:
-  chromium:
+  browser-mcp:
     volumes:
       - ./sessions/storage-state.json:/etc/browserMCP/storage-state.json:ro
       - ./rules/rules.json:/etc/browserMCP/rules.json:ro
 ```
 
-### 3. Run the MCP tool
+### 3. Connect an MCP client
 
-```bash
-cd mcp-tool
-pip install -r requirements.txt
-python server.py
-```
+Add `mcp-tool/config.json` to your MCP client configuration, or connect directly to `http://127.0.0.1:8000/mcp`.
 
-The MCP server exposes browser actions (`navigate`, `click`, `type`, `screenshot`, `get_page_state`) over stdio. Each mutating action is first sent to the ACP safety reviewer.
+The MCP server exposes `browser.navigate`, `browser.click`, `browser.type`, and `browser.snapshot` over Streamable HTTP. Navigation and browser network requests are restricted to configured HTTPS origins and protected paths. Click and type return `ask` and do not execute until an operator approval flow is implemented. Snapshots omit URL queries and fragments. Session import rejects cookies and local storage outside configured origins.
 
-### 4. Capture a real session (one-time, on your machine)
+### 4. Add a session file
 
-The MCP tool itself does **not** use Playwright. Use Playwright only to capture your initial authenticated session:
-
-```bash
-npx playwright codegen --save-storage=grocery-auth.json https://your-grocery-site.com
-# Log in manually, close the window
-# grocery-auth.json now holds cookies + localStorage
-```
-
-Copy `grocery-auth.json` into `sessions/storage-state.json` and restrict permissions (`chmod 600` on the server).
+Place an authenticated storage-state JSON file at the ignored `sessions/storage-state.json` path. Use a dedicated account and include only cookies and local storage for the configured grocery origin. The container rejects session entries for other domains. Keep the file out of source control.
 
 ---
 
@@ -103,10 +94,9 @@ Copy `grocery-auth.json` into `sessions/storage-state.json` and restrict permiss
 | Layer | What it does |
 |-------|--------------|
 | `rules.json` | Declarative allow/deny rules for actions, URL patterns, and selectors |
-| ACP reviewer agent | Reviews proposed action + current page + rules; returns `safe`/`unsafe` |
-| Execution gate | Action only runs in Chromium when the reviewer returns `safe` |
+| MCP policy gate | Denies unsupported tools and asks for review on click and type |
 
-See `PLAN.md` for the implementation plan and `acp-review/review_agent.py` for the reviewer integration.
+See `SAFE-BROWSER-PLAN.md` for the hardening plan. Click and type remain suspended until operator approval is implemented.
 
 ---
 
@@ -116,7 +106,6 @@ This repository is ready to publish as a public repo. You'll need to authenticat
 
 ```powershell
 gh auth login
-cd D:\workspace\browserMCP
 gh repo create browserMCP --public --source=. --remote=origin
 git push -u origin main
 ```

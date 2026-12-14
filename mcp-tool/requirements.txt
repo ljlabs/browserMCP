@@ -1,2 +1,2 @@
 websockets>=11.0
-aiohttp>=3.9
+mcp==1.30.0

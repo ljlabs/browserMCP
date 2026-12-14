@@ -1,22 +1,26 @@
-version: "3.8"
-
 services:
-  chromium:
+  browser-mcp:
     build:
-      context: ..
+      context: .
       dockerfile: docker/Dockerfile
-    container_name: browserMCP-chromium
+    container_name: browserMCP
     ports:
-      - "9222:9222"
+      - "127.0.0.1:8000:8000"
     volumes:
-      # Inject the authenticated session (Playwright storage-state format)
+      # Keep authentication data read-only and available only to this container.
       - ./sessions/storage-state.json:/etc/browserMCP/storage-state.json:ro
-      # Inject the safety rules file
       - ./rules/rules.json:/etc/browserMCP/rules.json:ro
-    shm_size: "2g"
-    # Chromium needs extra capabilities to run headless without sandbox in Docker
+    # Keep a practical ceiling for a single-purpose grocery browser worker.
+    mem_limit: 768m
+    cpus: "1.0"
+    pids_limit: 256
+    cap_drop:
+      - ALL
     cap_add:
-      - SYS_ADMIN
+      # Chromium's setuid sandbox needs only these three capabilities.
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
     security_opt:
-      - seccomp=unconfined
+      - seccomp:./docker/seccomp_profile.json
     restart: unless-stopped

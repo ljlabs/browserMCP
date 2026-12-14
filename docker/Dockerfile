@@ -1,34 +1,28 @@
-# browserMCP — headless Chromium with Chrome DevTools Protocol (CDP)
-#
-# Build:
-#   docker build -t browserMCP-chromium ./docker
-#
-# Run (with session + rules injected):
-#   docker run -p 9222:9222 \
-#     -v ./sessions/storage-state.json:/etc/browserMCP/storage-state.json:ro \
-#     -v ./rules/rules.json:/etc/browserMCP/rules.json:ro \
-#     browserMCP-chromium
+FROM python:3.12-slim
 
-FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy
+ENV DEBIAN_FRONTEND=noninteractive \
+    CHROME_BIN=/usr/bin/chromium \
+    CHROME_USER_DATA_DIR=/data/browser-profile \
+    CDP_PORT=9222 \
+    STORAGE_STATE=/etc/browserMCP/storage-state.json \
+    RULES_FILE=/etc/browserMCP/rules.json \
+    RULES_PATH=/etc/browserMCP/rules.json \
+    STORAGE_STATE_PATH=/etc/browserMCP/storage-state.json \
+    CHROME_CDP_ENDPOINT=ws://127.0.0.1:9222
 
-# Use the Chromium already bundled with the Playwright image so we don't
-# need to apt-install a separate browser. Keep it headless and sandbox-free
-# for Docker.
-ENV CHROME_BIN=/ms-playwright/chromium-*/chrome-linux/chrome
-ENV CHROME_USER_DATA_DIR=/data/browser-profile
-ENV CDP_PORT=9222
-ENV STORAGE_STATE=/etc/browserMCP/storage-state.json
-ENV RULES_FILE=/etc/browserMCP/rules.json
-
-# Create profile directory
-RUN mkdir -p /data/browser-profile /etc/browserMCP
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends chromium chromium-sandbox ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 browser \
+    && mkdir -p /data/browser-profile /etc/browserMCP /app \
+    && chown -R browser:browser /data/browser-profile /app
 
 WORKDIR /app
-
+COPY mcp-tool/server.py mcp-tool/policy.py mcp-tool/requirements.txt ./
+RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN chmod 755 /entrypoint.sh
 
-# Expose CDP port
-EXPOSE 9222
-
+USER browser
+EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]
