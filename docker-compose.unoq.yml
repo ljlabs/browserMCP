@@ -1,0 +1,27 @@
+services:
+  browser-mcp:
+    image: browsermcp-browser-mcp:unoq-arm64
+    volumes:
+      - ./sessions/storage-state.json:/etc/browserMCP/storage-state.json:ro
+      - ./rules/rules.json:/etc/browserMCP/rules.json:ro
+    mem_limit: 512m
+    cpus: "0.75"
+    pids_limit: 256
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
+    security_opt:
+      - seccomp:./docker/seccomp_profile.json
+    restart: unless-stopped
+    networks:
+      swarm-agent:
+        aliases:
+          - browser-mcp
+
+networks:
+  swarm-agent:
+    external: true
+    name: swarm-agent_default
