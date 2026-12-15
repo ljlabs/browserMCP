@@ -69,6 +69,8 @@ The browser worker is capped at one CPU, 768 MiB of memory, and 256 tasks. Chrom
 
 The ARM64 image can be built with `docker buildx build --platform linux/arm64 --file docker/Dockerfile --tag browsermcp-browser-mcp:unoq-arm64 --load .`. Use `docker-compose.unoq.yml` on the board to attach the service to Swarm's private `swarm-agent_default` network. Swarm can then reach it at `http://browser-mcp:8000/mcp`; the UNO Q Compose file does not publish a host port. The board profile is capped at 512 MiB and 0.75 CPU. Confirm board memory headroom before starting it alongside Swarm.
 
+For Arduino App Lab, use the [App Lab project and Brick](arduino/README.md). The Browser MCP Brick can run alongside Swarm within the Swarm Agent app.
+
 ### 2. Inject your session and rules
 
 Mount your session and rules as read-only volumes via `docker-compose.yml`:

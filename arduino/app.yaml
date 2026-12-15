@@ -1,0 +1,5 @@
+name: Browser MCP
+description: Private Chromium browser tools for Swarm Agent.
+ports: []
+bricks:
+  - browser_mcp: {}

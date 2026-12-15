@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "allowed_origins": ["https://example.com"],
+  "denied_paths": ["/checkout*", "/payment*", "/order/confirm*", "/account/security*", "/settings/security*"]
+}

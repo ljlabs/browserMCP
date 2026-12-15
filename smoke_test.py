@@ -23,7 +23,7 @@ def call(method, request_id, params, session_id=None):
         data=payload,
         headers=headers,
     )
-    with urlopen(request, timeout=4) as response:
+    with urlopen(request, timeout=45) as response:
         return json.loads(response.read()), response.headers
 
 

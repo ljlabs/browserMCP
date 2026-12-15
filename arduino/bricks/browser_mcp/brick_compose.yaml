@@ -1,0 +1,28 @@
+services:
+  browser-mcp:
+    image: browsermcp-browser-mcp:unoq-arm64
+    pull_policy: never
+    environment:
+      HOME: /tmp
+      CHROME_USER_DATA_DIR: /tmp/browser-profile
+      XDG_CONFIG_HOME: /tmp/browser-config
+      XDG_CACHE_HOME: /tmp/browser-cache
+    volumes:
+      - /home/arduino/ArduinoApps/browser-mcp/data/storage-state.json:/etc/browserMCP/storage-state.json:ro
+      - /home/arduino/ArduinoApps/browser-mcp/data/rules.json:/etc/browserMCP/rules.json:ro
+    mem_limit: 512m
+    cpus: "0.75"
+    pids_limit: 256
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
+    security_opt:
+      - seccomp:/home/arduino/ArduinoApps/browser-mcp/data/seccomp_profile.json
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - browser-mcp
