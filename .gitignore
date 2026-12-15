@@ -43,3 +43,4 @@ rules/rules.json
 
 # Lean Agent internal state (runtime, not part of the repo)
 .lean-agent-state/terminal/
+.test-deps/
